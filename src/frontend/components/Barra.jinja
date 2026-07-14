@@ -1,0 +1,15 @@
+{#def etiqueta, unidad="", valor="", pct=0, peso=0, nota="", reportado=True #}
+{# Un componente del índice de capacidad. La barra codifica el PERCENTIL relativo
+   al Valle (no un valor absoluto). Va en teal (--serie), NO en verde/rojo: esos
+   colores están reservados al semáforo de brote. La atención sobre una capacidad
+   baja la da la barra corta + la nota, no un color de alarma. #}
+<div class="cap-comp {{ 'sin-dato' if not reportado else '' }}">
+  <div class="cap-top">
+    <span class="cap-et">{{ etiqueta }}{% if unidad %} <em>{{ unidad }}</em>{% endif %}</span>
+    <span class="cap-val">{{ valor }}</span>
+  </div>
+  <div class="cap-track" role="img" aria-label="Percentil {{ pct }} de 100 en el Valle">
+    <i class="cap-fill" style="width: {{ pct }}%"></i>
+  </div>
+  <div class="cap-nota">{{ nota }}{% if peso %} · pesa {{ peso }}% del índice{% endif %}</div>
+</div>

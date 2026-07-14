@@ -1,0 +1,62 @@
+# Configuración general: qué datos, de dónde y con qué alcance.
+#
+# ESTE ARCHIVO SÍ SE LEE EN TIEMPO DE EJECUCIÓN — lo carga config/__init__.py al
+# arrancar. Es el original, no una copia: si cambias un valor de aquí, cambia el
+# comportamiento del sistema. (Antes era decorativo y duplicaba a mano los
+# valores de un módulo de Python; dos sitios que dicen lo mismo hasta que dejan
+# de decirlo es la peor forma de configuración.)
+
+app:
+  nombre: sentinelas
+  puerto: 5000
+  timeout_segundos: 300   # /api/chat reintenta ante 503/429 del LLM
+
+alcance:
+  # Códigos DANE de departamento. 76 = Valle del Cauca (42 municipios).
+  # Lista vacía [] = cobertura nacional (~1.200 municipios: mucho más lento).
+  departamentos: ["76"]
+
+  # Los 17 eventos TRANSMISIBLES con potencial de brote. El catálogo del SIVIGILA
+  # trae 77, pero la mayoría no son brotes (violencia, intoxicaciones, cáncer,
+  # mortalidad materna): se excluyen a propósito. Quitar o añadir uno aquí cambia
+  # qué series entrena el Módulo 2 — revisa la tasa base si lo tocas.
+  eventos_transmisibles:
+    # Transmitidos por vector — los de mayor señal epidémica
+    - DENGUE
+    - DENGUE GRAVE
+    - ZIKA
+    - CHIKUNGUNYA
+    - MALARIA VIVAX
+    - MALARIA FALCIPARUM
+    - MALARIA COMPLICADA
+    - LEISHMANIASIS CUTANEA
+    # Directos / respiratorios
+    - VARICELA INDIVIDUAL
+    - PAROTIDITIS
+    - TOS FERINA
+    - TUBERCULOSIS PULMONAR
+    - ESI - IRAG (VIGILANCIA CENTINELA)
+    - INFECCION RESPIRATORIA AGUDA GRAVE IRAG INUSITADA
+    # Agua y alimentos (enlazan con el IRCA del Módulo 3)
+    - HEPATITIS A
+    - LEPTOSPIROSIS
+    - FIEBRE TIFOIDEA Y PARATIFOIDEA
+
+portal_datos:
+  dominio: "https://www.datos.gov.co"
+  token_requerido: false    # SOCRATA_APP_TOKEN es opcional (sin él, menos peticiones/min)
+  # Los IDs de dataset NO están aquí: viven en config/__init__.py con el porqué de
+  # cada uno y de los cuatro que se descartaron. No son perillas de configuración,
+  # son la firma de la API — cambiarlos exige volver a verificarlos contra el portal.
+
+llm:
+  proveedores_soportados: ["gemini", "claude"]
+  proveedor_por_defecto: ""    # vacío = usa el que encuentre (Gemini primero)
+
+  # NO ADIVINES ESTOS IDs: los nombres de modelo cambian y una llave no siempre
+  # tiene acceso a todos. Comprueba cuáles puede usar la tuya (los LLAMA de
+  # verdad, no solo los lista):
+  #     python -m models.llm_rag.citizen_agent --modelos
+  # El .env gana sobre esto (MODELO_GEMINI / MODELO_CLAUDE).
+  modelo_gemini: "gemini-2.5-flash"
+  modelo_claude: "claude-opus-4-8"

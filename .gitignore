@@ -1,0 +1,27 @@
+# Entorno
+.venv/
+__pycache__/
+*.pyc
+
+# Datos GENERADOS por el pipeline (36 MB) y datos crudos/externos: no van a git,
+# se reconstruyen con
+#   python -m src.run_pipeline --todo
+# Subir el panel_semanal.csv de 35 MB a un repo es empujar a que alguien lo
+# edite a mano y deje de corresponder con lo que produce el código.
+data/raw/*
+data/processed/*
+data/external/*
+data/realtime/*
+!data/**/.gitkeep
+
+# El modelo entrenado (models/predictive/) es un artefacto GENERADO, igual que
+# los CSV: lo escribe `python -m src.train` y se reconstruye en segundos. Un
+# .joblib en git es peor que inútil — no se puede revisar en un diff, y además
+# no se puede leer con una versión mayor de scikit-learn distinta a la que lo
+# escribió, así que envejece mal. Los README sí van.
+models/**/*.joblib
+models/**/*.pkl
+models/predictive/modelo_ar.json
+
+# Nunca subas la llave.
+.env

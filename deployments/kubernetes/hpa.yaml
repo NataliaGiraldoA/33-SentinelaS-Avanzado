@@ -1,0 +1,21 @@
+# Autoescalado horizontal del tablero (Módulo 6) según demanda ciudadana.
+# El pipeline (M1-M4) queda fuera a propósito: no es un servicio que reciba
+# tráfico, es un job puntual (ver Dockerfile.inference).
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: sentinelas-tablero
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: sentinelas-tablero
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

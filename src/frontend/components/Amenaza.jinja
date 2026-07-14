@@ -1,0 +1,29 @@
+{#def a #}
+{# Una amenaza activa (evento rojo o amarillo) con sus recomendaciones DETALLADAS.
+   Cada recomendación dice el porqué —la vía de transmisión, qué corta la cadena—
+   no solo su nombre. La urgencia se marca con el borde y una etiqueta de texto,
+   no con el color del semáforo (reservado al nivel de brote, que ya lo lleva el
+   sello del evento). #}
+{%- set etiquetas_urg = {"alta": "prioritario", "media": "importante", "info": "seguimiento"} -%}
+<article class="amenaza">
+  <header class="amenaza-cab">
+    <Sello nivel={{ a.nivel }} />
+    <span class="amenaza-ev">{{ a.evento }}</span>
+    <span class="amenaza-riesgo">{{ a.riesgo_pct }}%</span>
+  </header>
+  <p class="amenaza-ctx">{{ a.contexto }}</p>
+
+  <ul class="recs">
+    {% for r in a.recomendaciones %}
+      <li class="rec urg-{{ r.urgencia }}">
+        <div class="rec-cab">
+          <span class="rec-cat">{{ r.categoria }}</span>
+          <span class="rec-urg">{{ etiquetas_urg.get(r.urgencia, r.urgencia) }}</span>
+        </div>
+        <div class="rec-tit">{{ r.titulo }}</div>
+        <p class="rec-det">{{ r.detalle }}</p>
+        {% if r.cifra %}<div class="rec-cifra">{{ r.cifra }}</div>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</article>

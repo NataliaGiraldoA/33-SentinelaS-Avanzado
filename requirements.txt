@@ -1,0 +1,32 @@
+# Módulos 1-4 (ingesta, riesgo, capacidad, estrategia)
+pandas>=2.0
+numpy>=1.24
+scipy>=1.10
+requests>=2.28
+scikit-learn>=1.3      # el motor del Módulo 2 (HistGradientBoostingClassifier)
+joblib>=1.3            # serializa el modelo entrenado en models/predictive/
+PyYAML>=6.0            # config/ lee los YAML en runtime (ya no son decorativos)
+
+# Módulo 5 (agente conversacional).
+# Funciona con Gemini o con Claude — instala SOLO el del proveedor que uses.
+# Las herramientas son funciones planas de Python: no dependen de ninguno.
+google-genai>=2.11       # Gemini
+# anthropic>=0.116       # Claude (descoméntalo si usas Claude)
+
+# Módulo 6 (tablero)
+flask>=3.0
+jinjax>=0.44      # el frontend (landing, tablero y panel de detalle) se renderiza
+                  # en Flask con componentes JinjaX, no como HTML estático suelto
+
+# Carga el .env fuera de Docker (dentro de Docker las llaves ya llegan como
+# variables de entorno vía env_file; config.py sigue funcionando sin esto).
+python-dotenv
+
+# Solo para reproducir la comparación contra baselines (prediccion/baselines.py).
+# Prophet fue el motor original del M2 y PERDIÓ contra una regla de tres líneas;
+# se conserva como evidencia medida, no como dependencia de producción. Pesa
+# mucho (compila cmdstan): si no vas a correr --comparar, no lo instales.
+prophet>=1.1
+
+# tests/ (unit, integration, bias_tests)
+pytest>=7.0

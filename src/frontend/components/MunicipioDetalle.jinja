@@ -1,0 +1,49 @@
+{#def d #}
+{# El panel expandido de un municipio: MÓDULO 3 (capacidad, desglosada) al lado
+   de MÓDULO 4 (recomendaciones por cada amenaza activa). Se renderiza en el
+   servidor y se inyecta en #detalle al hacer clic en el mapa. #}
+<div class="detalle" data-cod="{{ d.cod }}">
+
+  <div class="detalle-cab">
+    <div class="detalle-id">
+      <h2 class="detalle-nombre">{{ d.municipio }}</h2>
+      <p class="detalle-sub">{{ d.departamento }} · {{ d.poblacion_txt }} habitantes</p>
+    </div>
+    <div class="detalle-estado">
+      {% if d.riesgo.peor %}
+        <div class="de-item">
+          <span class="de-l">Amenaza principal</span>
+          <span class="de-v"><Sello nivel={{ d.riesgo.peor.nivel }} /> {{ d.riesgo.peor.evento }} · {{ d.riesgo.peor.riesgo_pct }}%</span>
+        </div>
+      {% endif %}
+      <div class="de-item">
+        <span class="de-l">Capacidad</span>
+        <span class="de-v">{{ d.capacidad.nivel }} · puesto {{ d.capacidad.rank }}/{{ d.capacidad.total }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="detalle-cols">
+    <CapacidadDesglose cap={{ d.capacidad }} />
+
+    <div class="bloque">
+      <h3 class="bloque-tit">
+        Recomendaciones de intervención
+        <span>Módulo 4 · ancladas en los datos de este municipio</span>
+      </h3>
+      {% if d.sin_amenazas %}
+        <p class="bloque-resumen">{{ d.nota_sin_amenazas }}</p>
+      {% else %}
+        <div class="amenazas">
+          {% for a in d.amenazas %}
+            <Amenaza a={{ a }} />
+          {% endfor %}
+        </div>
+        {% if d.amenazas_ocultas %}
+          <p class="bloque-aviso">Y {{ d.amenazas_ocultas }} amenaza(s) activa(s) más, no mostradas aquí.</p>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+</div>

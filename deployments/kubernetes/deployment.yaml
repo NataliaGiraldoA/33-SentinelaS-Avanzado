@@ -1,0 +1,64 @@
+# Referencia de despliegue en Kubernetes del Módulo 6 (tablero).
+#
+# M1-M4 (el pipeline de datos) NO se benefician de réplicas: corren una vez y
+# escriben a disco (data/processed/), así que solo el tablero (M6, gunicorn)
+# se despliega como servicio escalable. Para producción real, sustituir el
+# volumen emptyDir por un PVC (o mover data/processed/ a un bucket) para que
+# los CSV sobrevivan a reinicios del pod, igual que el bind mount en
+# docker-compose.yml para desarrollo local.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sentinelas-tablero
+  labels:
+    app: sentinelas
+    component: tablero
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sentinelas
+      component: tablero
+  template:
+    metadata:
+      labels:
+        app: sentinelas
+        component: tablero
+    spec:
+      containers:
+        - name: sentinelas
+          image: sentinelas:latest   # build: deployments/docker/Dockerfile.api
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - secretRef:
+                name: sentinelas-secrets   # GEMINI_API_KEY / ANTHROPIC_API_KEY / SOCRATA_APP_TOKEN
+          volumeMounts:
+            - name: datos-procesados
+              mountPath: /app/data/processed
+          readinessProbe:
+            httpGet: { path: /, port: 5000 }
+            initialDelaySeconds: 5
+          livenessProbe:
+            httpGet: { path: /, port: 5000 }
+            initialDelaySeconds: 15
+          resources:
+            requests: { cpu: "250m", memory: "256Mi" }
+            limits: { cpu: "1", memory: "512Mi" }
+      volumes:
+        - name: datos-procesados
+          persistentVolumeClaim:
+            claimName: sentinelas-datos
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentinelas-tablero
+spec:
+  selector:
+    app: sentinelas
+    component: tablero
+  ports:
+    - port: 80
+      targetPort: 5000
+  type: ClusterIP

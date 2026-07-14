@@ -1,0 +1,168 @@
+/* SentinelaS — landing.
+   Los colores y tipografías salen de tokens.css (cargado en el <head> por el
+   Layout). Aquí NO se define ninguno: es el mismo sistema que el tablero, o no
+   es un producto, son dos. */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  /* Papel milimetrado: el soporte físico de un canal endémico. */
+  background-image:
+    linear-gradient(var(--rejilla) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rejilla) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+
+.env { max-width: 1080px; margin: 0 auto; padding: 0 26px; }
+.prosa { max-width: 62ch; }
+
+h1, h2 { text-wrap: balance; margin: 0; letter-spacing: -.022em; }
+h1 { font-size: clamp(2.3rem, 5.2vw, 3.9rem); line-height: 1.04; font-weight: 800; }
+h1 .agua { color: var(--acento-t); }   /* teal = la lluvia = dónde mirar */
+h2 { font-size: clamp(1.45rem, 2.6vw, 2rem); line-height: 1.16; font-weight: 750;
+     margin-bottom: .9rem; }
+p { margin: 0 0 1rem; }
+p:last-child { margin-bottom: 0; }
+
+.cejilla {
+  font-family: var(--mono); font-size: .69rem; letter-spacing: .17em;
+  text-transform: uppercase; color: var(--mudo);
+  margin: 0 0 .8rem; display: flex; align-items: center; gap: .6rem;
+}
+.cejilla::before { content: ""; width: 22px; height: 2px; background: var(--acento); flex: none; }
+
+/* La ÚNICA serif de la página. La frase humana, dicha una sola vez. */
+.tesis {
+  font-family: var(--serif);
+  font-size: clamp(1.3rem, 2.3vw, 1.75rem);
+  line-height: 1.36; max-width: 22ch; margin: 0;
+}
+.tesis em { color: var(--acento-t); font-style: italic; }
+
+.dato { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+section { padding: 66px 0; border-top: 1px solid var(--linea); }
+.heroe { padding: 40px 0 52px; border-top: 0; }
+
+/* Marca con logo, arriba del héroe */
+.marca-landing { display: flex; align-items: center; gap: 11px; margin-bottom: 34px; }
+.marca-landing .logo { width: 38px; height: 38px; border-radius: 9px; display: block; }
+.marca-landing span { font-weight: 750; letter-spacing: -.02em; font-size: 1.12rem; }
+
+/* ── Héroe ──────────────────────────────────────────────────────────────── */
+.heroe-rej { display: grid; grid-template-columns: 1.15fr .85fr; gap: 44px; align-items: end; }
+@media (max-width: 880px) { .heroe-rej { grid-template-columns: 1fr; gap: 26px; } }
+.heroe h1 { margin-bottom: 1.2rem; }
+
+.grafica-caja {
+  margin-top: 40px; background: var(--superf);
+  border: 1px solid var(--linea); border-radius: var(--radio);
+  padding: 20px 20px 12px;
+}
+.grafica-tit {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 14px; flex-wrap: wrap;
+  font-family: var(--mono); font-size: .7rem; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--mudo); margin-bottom: 12px;
+}
+canvas { display: block; width: 100%; height: 250px; }
+.leyenda-g {
+  display: flex; gap: 20px; flex-wrap: wrap;
+  font-family: var(--mono); font-size: .69rem; color: var(--tinta-2);
+  margin-top: 11px; padding-top: 11px; border-top: 1px solid var(--linea);
+}
+.leyenda-g span { display: inline-flex; align-items: center; gap: 7px; }
+.sw { width: 15px; height: 2px; flex: none; }
+.sw.c { background: var(--serie); }
+.sw.u { height: 0; border-top: 2px dashed var(--mudo); }
+.sw.z { height: 10px; background: color-mix(in srgb, var(--alarma) 17%, transparent); }
+
+/* ── Cifras ─────────────────────────────────────────────────────────────── */
+.cifras {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px; background: var(--linea);
+  border: 1px solid var(--linea); border-radius: var(--radio); overflow: hidden;
+  margin-top: 34px;
+}
+.cifra { background: var(--superf); padding: 18px; }
+.cifra .n {
+  font-family: var(--mono); font-size: 1.75rem; font-weight: 600; line-height: 1.1;
+  font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: var(--acento-t);
+}
+.cifra .e { font-family: var(--mono); font-size: .655rem; letter-spacing: .09em;
+            text-transform: uppercase; color: var(--mudo); margin-top: 5px; }
+
+/* ── Tablas ─────────────────────────────────────────────────────────────── */
+.tabla-caja { overflow-x: auto; border: 1px solid var(--linea);
+              border-radius: var(--radio); background: var(--superf); margin-top: 1.5rem; }
+table { width: 100%; border-collapse: collapse; font-size: .86rem; min-width: 440px; }
+th, td { padding: 10px 15px; text-align: left; border-bottom: 1px solid var(--linea); }
+th { font-family: var(--mono); font-size: .64rem; letter-spacing: .1em;
+     text-transform: uppercase; color: var(--mudo); font-weight: 500; }
+td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+tbody tr:last-child td { border-bottom: 0; }
+tr.gana td { background: color-mix(in srgb, var(--serie) 10%, transparent); font-weight: 650; }
+.barra { display: block; height: 5px; background: var(--serie); border-radius: 1px; }
+
+/* ── Límites ────────────────────────────────────────────────────────────── */
+.limites {
+  background: var(--superf); border: 1px solid var(--linea);
+  border-left: 3px solid var(--alerta); border-radius: var(--radio);
+  padding: 26px 30px; margin-top: 1.5rem;
+}
+.limites ul { margin: 0; padding-left: 1.05rem; }
+.limites li { margin-bottom: .6rem; color: var(--tinta-2); font-size: .95rem; }
+.limites li:last-child { margin-bottom: 0; }
+.limites li strong { color: var(--tinta); }
+
+/* ── CTA ────────────────────────────────────────────────────────────────── */
+.acciones { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 1.7rem; }
+.btn {
+  font-family: var(--mono); font-size: .78rem; letter-spacing: .05em;
+  padding: 13px 22px; border-radius: var(--radio); text-decoration: none;
+  border: 1px solid var(--acento); transition: transform .12s ease;
+}
+.btn.p { background: var(--acento); color: #fff; }
+.btn.s { color: var(--acento-t); }
+.btn:hover { transform: translateY(-1px); }
+.btn:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+
+/* CTA del HÉROE — la acción principal, arriba y visible sin bajar. Antes vivía
+   solo al final de la página; el instrumento tiene que ofrecerse de inmediato. */
+.acciones-heroe { margin-top: 2rem; align-items: center; }
+.btn.grande {
+  font-size: .92rem; padding: 16px 30px; font-weight: 600;
+  box-shadow: 0 2px 14px color-mix(in srgb, var(--acento) 30%, transparent);
+}
+.btn.grande:hover { transform: translateY(-2px); }
+.cta-nota {
+  font-family: var(--mono); font-size: .68rem; letter-spacing: .04em;
+  color: var(--mudo); margin: 0;
+}
+
+/* ── Cierre ─────────────────────────────────────────────────────────────── */
+/* La puerta al tablero, otra vez, al final. Sin sección propia de prosa: el
+   argumento ya se hizo arriba; aquí solo queda la acción. */
+.cierre-rej {
+  display: grid; grid-template-columns: 1.3fr auto;
+  gap: 34px; align-items: center;
+}
+@media (max-width: 880px) { .cierre-rej { grid-template-columns: 1fr; gap: 20px; } }
+.cierre-rej .acciones { margin-top: 0; }
+.cierre-nota { max-width: 46ch; color: var(--tinta-2); font-size: .95rem; margin: 0; }
+.cierre-nota strong { color: var(--tinta); }
+
+footer { border-top: 1px solid var(--linea); padding: 30px 0 48px;
+         font-family: var(--mono); font-size: .7rem; color: var(--mudo); }
+footer a { color: var(--acento-t); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

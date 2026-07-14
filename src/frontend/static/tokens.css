@@ -1,0 +1,84 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   SentinelaS — TOKENS
+   Única fuente de verdad del sistema visual. Landing y tablero importan este
+   archivo en vez de definir sus propios colores, para no volver a divergir.
+
+   El color tiene trabajos distintos, y no se mezclan:
+
+   ACENTO (teal)  = la identidad (titulares, botones, filetes). Nunca en un dato.
+   SERIE (teal+)  = las marcas de datos. Mismo teal pero más saturado — el
+                    acento de interfaz necesita contraste, la marca de dato
+                    necesita croma, y son exigencias distintas.
+   ESTADO (verde/ámbar/rojo) = reservados al semáforo de brote. Nunca decoran.
+
+   Validado con el script de la guía de visualización:
+     CVD       PASS — ΔE 16.9 en protanopia (umbral: 12).
+     Contraste WARN — el ámbar da 1.83:1 en claro, casi invisible. Por eso el
+                      semáforo siempre lleva forma (▲ ● ▪) y texto, nunca
+                      color solo.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Superficies — papel frío con sesgo verde-cian. Elegido, no heredado. */
+  --papel:    #EEF2F1;
+  --superf:   #FFFFFF;
+  --linea:    #D3DCD9;
+  --rejilla:  #E2E9E7;
+
+  /* Tinta — verde-negro, no negro puro. Tinta de registrador gráfico. */
+  --tinta:    #0D1B18;
+  --tinta-2:  #46574F;
+  --mudo:     #84968F;
+
+  /* Identidad */
+  --acento:   #0B6E77;   /* interfaz: titulares, botones, filetes */
+  --acento-t: #0B6E77;   /* el mismo, verificado como texto */
+  --serie:    #0A8FA0;   /* datos: croma 0.10 — pasa el piso del validador */
+
+  /* Estado — reservados */
+  --alarma:   #C33A32;
+  --alerta:   #B07800;   /* ámbar oscurecido: como TEXTO el #fab219 no llega a 3:1 */
+  --alerta-m: #fab219;   /* el ámbar puro, solo para MARCAS de datos */
+  --calma:    #0C7A2C;
+
+  /* Tipografía */
+  --sans:  system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono:  ui-monospace, "SF Mono", "Cascadia Mono", "Consolas", monospace;
+  --serif: Georgia, "Times New Roman", serif;
+
+  --radio: 3px;          /* casi recto: instrumento, no tarjeta blanda */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papel:    #0A120F;
+    --superf:   #101A17;
+    --linea:    #22322D;
+    --rejilla:  #182420;
+    --tinta:    #EEF4F2;
+    --tinta-2:  #A3B8B0;
+    --mudo:     #6D827A;
+    --acento:   #35B6C2;
+    --acento-t: #4FCCD8;
+    --serie:    #35B6C2;
+    --alarma:   #E4635B;
+    --alerta:   #F0B429;   /* en oscuro el ámbar SÍ alcanza contraste (9.5:1) */
+    --alerta-m: #fab219;
+    --calma:    #34C759;
+  }
+}
+
+/* El interruptor de tema del visor estampa data-theme en la raíz: tiene que
+   ganarle a la media query en LAS DOS direcciones. */
+:root[data-theme="dark"] {
+  --papel: #0A120F;  --superf: #101A17;  --linea: #22322D;  --rejilla: #182420;
+  --tinta: #EEF4F2;  --tinta-2: #A3B8B0; --mudo: #6D827A;
+  --acento: #35B6C2; --acento-t: #4FCCD8; --serie: #35B6C2;
+  --alarma: #E4635B; --alerta: #F0B429;  --alerta-m: #fab219; --calma: #34C759;
+}
+:root[data-theme="light"] {
+  --papel: #EEF2F1;  --superf: #FFFFFF;  --linea: #D3DCD9;  --rejilla: #E2E9E7;
+  --tinta: #0D1B18;  --tinta-2: #46574F; --mudo: #84968F;
+  --acento: #0B6E77; --acento-t: #0B6E77; --serie: #0A8FA0;
+  --alarma: #C33A32; --alerta: #B07800;  --alerta-m: #fab219; --calma: #0C7A2C;
+}

@@ -1,0 +1,408 @@
+/* SentinelaS — tablero.
+ *
+ * Los colores vienen de tokens.css; aquí no se define ninguno (landing y
+ * tablero comparten paleta a propósito).
+ *
+ * Regla que atraviesa todo este archivo: el color nunca va solo. El ámbar da
+ * 1.83:1 de contraste en fondo claro (casi invisible), así que cada nivel del
+ * semáforo lleva además una forma (▲ ● ▪) y su etiqueta en texto.
+ */
+
+/* tokens.css lo carga el <head> del Layout (JinjaX), antes que esta hoja: no se
+   vuelve a importar aquí para no descargarlo dos veces. */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  background: var(--papel);
+  color: var(--tinta);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* --- Cabecera ------------------------------------------------------------ */
+/* Lo único persistente entre vistas: quién eres (marca), cómo va el Valle
+   entero (ventana + semáforo) y a dónde puedes ir (pestañas). */
+header {
+  padding: 14px 22px 0;
+  border-bottom: 1px solid var(--linea);
+  background: var(--superf);
+  position: sticky; top: 0; z-index: 500;   /* z > 400 de los panes de Leaflet */
+}
+.marca { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.marca .logo {
+  width: 40px; height: 40px; flex: none; display: block; border-radius: 9px;
+}
+h1 { margin: 0; font-size: 19px; letter-spacing: -.02em; font-weight: 750; }
+h1 span { color: var(--mudo); font-weight: 400; }
+.marca .volver { margin-left: auto; }
+.volver {
+  font-family: var(--mono); font-size: .7rem; letter-spacing: .05em;
+  color: var(--acento-t); text-decoration: none;
+}
+.volver:hover { text-decoration: underline; }
+
+/* Toda cifra, en monoespaciada. El registro del boletín epidemiológico —
+ * el mismo que la landing. */
+.ventana {
+  margin: 0; color: var(--tinta-2);
+  font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums;
+  padding-left: 12px; border-left: 1px solid var(--linea);
+}
+@media (max-width: 760px) { .ventana { padding-left: 0; border-left: 0; flex-basis: 100%; } }
+
+/* El semáforo global, en una fila fina: es CONTEXTO, no el asunto de la página.
+   Antes eran cuatro tarjetas grandes que competían con el mapa. */
+.fichas { display: flex; gap: 18px; flex-wrap: wrap; margin: 12px 0 0; }
+.ficha { display: flex; align-items: baseline; gap: 7px; }
+.ficha .n {
+  font-family: var(--mono); font-size: 16px; font-weight: 600;
+  line-height: 1.15; font-variant-numeric: tabular-nums; letter-spacing: -.02em;
+}
+.ficha .e {
+  font-family: var(--mono); font-size: 10px; color: var(--mudo);
+  text-transform: uppercase; letter-spacing: .09em;
+}
+.ficha.r .n { color: var(--alarma); }
+.ficha.a .n { color: var(--alerta); }
+.ficha.v .n { color: var(--calma); }
+/* La forma acompaña al color (▲ ● ▪): el KPI no depende solo del color. */
+.ficha .n i { font-style: normal; font-size: .72em; margin-right: 5px; vertical-align: baseline; }
+
+/* --- Pestañas: tres tareas, tres vistas ---------------------------------- */
+/* Antes todo estaba a la vez en una pantalla: mapa, lista, detalle, serie y
+   chat compitiendo por la misma atención. Ahora cada tarea tiene la pantalla
+   entera y el resto espera su turno. */
+.pestanas { display: flex; gap: 4px; margin-top: 14px; overflow-x: auto; }
+.pest {
+  appearance: none; background: none; border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 10px 14px; margin-bottom: -1px;   /* se apoya en el filete del header */
+  color: var(--tinta-2); cursor: pointer; white-space: nowrap;
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em;
+  text-transform: uppercase; font-weight: 600;
+  border-radius: 0;
+}
+.pest:hover { color: var(--tinta); background: color-mix(in srgb, var(--acento) 6%, transparent); }
+.pest.activa { color: var(--acento-t); border-bottom-color: var(--acento); }
+.pest:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+/* Qué municipio hay cargado: la pestaña lo dice, no hace falta entrar a mirar. */
+.pest small {
+  display: block; font-size: 9.5px; font-weight: 400; letter-spacing: .05em;
+  text-transform: none; color: var(--mudo); margin-top: 1px;
+}
+.pest.activa small { color: var(--tinta-2); }
+
+/* --- Vistas --------------------------------------------------------------- */
+main { padding: 16px; max-width: 1600px; margin: 0 auto; }
+.vista { display: none; }
+.vista.activa { display: block; }
+
+/* Vista MAPA: el mapa manda; la lista de prioridades lo acompaña a su derecha
+   como su lectura ordenada. */
+.rej-mapa {
+  display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(320px, 1fr);
+  gap: 16px; align-items: start;
+}
+/* Vista MUNICIPIO: a todo el ancho. El desglose de capacidad y las
+   recomendaciones necesitan sitio para leerse, no una columna espachurrada. */
+.rej-municipio { display: flex; flex-direction: column; gap: 16px; }
+/* Vista ASISTENTE: ancho de lectura, centrado. Una conversación no se lee de
+   reojo en una barra lateral. */
+.rej-chat { max-width: 860px; margin: 0 auto; }
+
+@media (max-width: 1000px) {
+  .rej-mapa { grid-template-columns: 1fr; }
+}
+
+.panel {
+  background: var(--superf);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.panel > h2 {
+  margin: 0; padding: 12px 15px;
+  font-family: var(--mono); font-size: 11px;
+  letter-spacing: .1em; text-transform: uppercase; font-weight: 600;
+  border-bottom: 1px solid var(--linea);
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+}
+.panel > h2 small {
+  font-weight: 400; color: var(--mudo);
+  font-size: 10px; letter-spacing: .06em; text-transform: none;
+}
+
+/* El mapa se queda con la altura de la pantalla (menos cabecera y márgenes):
+   ahora que es la única cosa en su vista, puede permitírselo. */
+#mapa { height: clamp(420px, calc(100vh - 260px), 760px); }
+
+#grafica-caja { padding: 14px 16px 16px; height: 300px; }
+
+/* --- Semáforo: color + FORMA + ETIQUETA ---------------------------------- */
+.sem { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.sem i { font-style: normal; font-size: 11px; line-height: 1; }  /* la forma: canal redundante */
+.sem b { font-family: var(--mono); font-weight: 600; font-size: 10px; letter-spacing: .06em; }
+.sem.ROJO     { color: var(--alarma); }
+.sem.AMARILLO { color: var(--alerta); }   /* el token ya viene oscurecido para texto */
+.sem.VERDE    { color: var(--calma); }
+
+/* --- Panel de alertas ----------------------------------------------------- */
+/* Se desborda a propósito (hay 25 prioridades). El degradado avisa de que hay
+ * más: sin él, la fila cortada a la mitad no se lee como "sigue" sino como
+ * "está roto". */
+.caja-alertas { position: relative; }
+.caja-alertas::after {
+  content: ''; position: absolute; inset: auto 0 0 0; height: 34px;
+  pointer-events: none;
+  background: linear-gradient(transparent, var(--superf));
+}
+/* Se alinea con la altura del mapa: las dos columnas terminan a la misma raya. */
+#alertas { max-height: clamp(420px, calc(100vh - 260px), 760px); overflow-y: auto; }
+.alerta {
+  padding: 10px 15px;
+  border-bottom: 1px solid var(--linea);
+  cursor: pointer;
+  display: grid; grid-template-columns: 1fr auto; gap: 3px 10px;
+}
+.alerta:hover { background: color-mix(in srgb, var(--acento) 6%, transparent); }
+.alerta .mun { font-weight: 650; }
+.alerta .ev  { color: var(--tinta-2); font-size: 12.5px; grid-column: 1; }
+.alerta .cif {
+  grid-column: 2; grid-row: 1 / 3; text-align: right;
+  font-family: var(--mono); font-variant-numeric: tabular-nums;
+}
+.alerta .cif .b { font-size: 17px; font-weight: 600; }
+.alerta .cif .l { font-size: 9px; color: var(--mudo); text-transform: uppercase;
+                  letter-spacing: .08em; }
+.alerta .rec {
+  grid-column: 1 / -1; font-size: 11.5px; color: var(--mudo); margin-top: 3px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.alerta .rec .mas { color: var(--acento-t); font-weight: 600; white-space: nowrap; }
+/* La fila del municipio que estás viendo, resaltada: ancla la lista con el mapa
+   y el panel de detalle. */
+.alerta.activa { background: color-mix(in srgb, var(--acento) 11%, transparent); }
+.alerta.activa::before {
+  content: ''; position: absolute; left: 0; width: 3px; top: 0; bottom: 0;
+  background: var(--acento);
+}
+.alerta { position: relative; }
+
+/* --- Chat ---------------------------------------------------------------- */
+#chat { height: clamp(360px, calc(100vh - 340px), 560px); overflow-y: auto; padding: 16px 18px; }
+.msg { margin-bottom: 11px; font-size: 14px; }
+
+/* Preguntas de ejemplo: botones, no texto. Sin esto, el chat abre en blanco y
+   nadie sabe qué se le puede pedir a un sistema que "consulta, no inventa". */
+#chat .chat-intro { text-align: left; padding: 6px 0; }
+.chat-intro p { margin: 0 0 14px; }
+.sugerencias { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.sugerencias button {
+  background: color-mix(in srgb, var(--acento) 7%, transparent);
+  color: var(--acento-t); border: 1px solid var(--linea);
+  font-family: var(--sans); font-size: 13px; letter-spacing: 0;
+  padding: 8px 13px; text-align: left;
+}
+.sugerencias button:hover { background: color-mix(in srgb, var(--acento) 14%, transparent); }
+.msg .quien {
+  font-family: var(--mono); font-size: 9.5px; text-transform: uppercase;
+  letter-spacing: .1em; color: var(--mudo); margin-bottom: 3px;
+}
+.msg.yo .txt {
+  background: color-mix(in srgb, var(--acento) 12%, transparent);
+  padding: 7px 10px; border-radius: var(--radio); display: inline-block;
+}
+.msg .txt { white-space: pre-wrap; }
+.msg .fuentes {
+  font-family: var(--mono); font-size: 10.5px; color: var(--mudo); margin-top: 4px;
+}
+.msg.err .txt { color: var(--alarma); }
+
+/* Indicador "generando respuesta": tres puntos que laten mientras el modelo
+   piensa. Da señal de que el chat está VIVO y no colgado — el LLM puede tardar
+   varios segundos (y reintenta ante 503/429). */
+.typing {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 9px 12px; border-radius: var(--radio);
+  background: color-mix(in srgb, var(--acento) 9%, transparent);
+}
+.typing span {
+  width: 7px; height: 7px; border-radius: 50%; display: block;
+  background: var(--acento-t);
+  animation: puntos 1.15s infinite ease-in-out both;
+}
+.typing span:nth-child(2) { animation-delay: .16s; }
+.typing span:nth-child(3) { animation-delay: .32s; }
+@keyframes puntos {
+  0%, 72%, 100% { transform: translateY(0);    opacity: .35; }
+  36%           { transform: translateY(-5px); opacity: 1; }
+}
+/* Sin animación: los puntos se quedan quietos pero visibles (accesibilidad). */
+@media (prefers-reduced-motion: reduce) {
+  .typing span { animation: none; opacity: .6; }
+}
+
+form { display: flex; gap: 8px; padding: 11px 15px; border-top: 1px solid var(--linea); }
+input[type=text] {
+  flex: 1; padding: 8px 11px;
+  border: 1px solid var(--linea); border-radius: var(--radio);
+  background: var(--papel); color: var(--tinta);
+  font: inherit; font-size: 14px;
+}
+input[type=text]:focus { outline: 2px solid var(--acento); outline-offset: -1px; }
+button {
+  padding: 8px 16px; border: 0; border-radius: var(--radio);
+  background: var(--acento); color: #fff;
+  font-family: var(--mono); font-size: 12px; letter-spacing: .04em;
+  cursor: pointer;
+}
+button:disabled { opacity: .45; cursor: default; }
+
+.aviso {
+  margin: 0; padding: 9px 15px; font-size: 12px; color: var(--tinta-2);
+  background: color-mix(in srgb, var(--alerta-m) 15%, transparent);
+  border-top: 1px solid var(--linea);
+}
+.vacio { padding: 22px 15px; color: var(--mudo); font-size: 13px; text-align: center; }
+
+/* --- Leyenda del mapa ----------------------------------------------------- */
+.leyenda {
+  background: var(--superf); padding: 9px 11px;
+  border-radius: var(--radio); border: 1px solid var(--linea);
+  font-size: 11.5px; line-height: 1.9;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, .12);
+}
+.leyenda .t {
+  font-family: var(--mono); font-weight: 600; margin-bottom: 3px; font-size: 10px;
+  text-transform: uppercase; letter-spacing: .09em; color: var(--mudo);
+}
+.leyenda .nota {
+  color: var(--mudo); margin-top: 5px; font-size: 10.5px;
+  max-width: 190px; line-height: 1.4;
+}
+
+/* En oscuro, app.js carga teselas OSCURAS de CARTO (no invierte las claras
+ * con un filtro: eso las dejaba grisáceas y casi negras en algunos
+ * dispositivos). Este fondo solo se ve un instante mientras cargan. */
+@media (prefers-color-scheme: dark) {
+  .leaflet-container { background: var(--superf); }
+}
+:root[data-theme="dark"] .leaflet-container { background: var(--superf); }
+.leaflet-popup-content { font-family: var(--sans); font-size: 13px; margin: 11px 13px; }
+.leaflet-popup-content b { font-size: 14px; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PANEL DE DETALLE DEL MUNICIPIO (M3 + M4)
+   Renderizado en el servidor con JinjaX, inyectado en #detalle al hacer clic.
+   Vive en su propia vista, a todo el ancho: es la lectura a fondo que el popup
+   del mapa no podía dar.
+   ─────────────────────────────────────────────────────────────────────────── */
+#detalle { padding: 0; }
+
+.detalle-cab {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 18px; flex-wrap: wrap;
+  padding: 15px 18px; border-bottom: 1px solid var(--linea);
+  background: color-mix(in srgb, var(--acento) 4%, transparent);
+}
+.detalle-nombre { margin: 0; font-size: 21px; font-weight: 750; letter-spacing: -.02em; }
+.detalle-sub {
+  margin: 3px 0 0; font-family: var(--mono); font-size: 11.5px; color: var(--mudo);
+  font-variant-numeric: tabular-nums;
+}
+.detalle-estado { display: flex; gap: 22px; flex-wrap: wrap; }
+.de-item { display: flex; flex-direction: column; gap: 3px; }
+.de-l {
+  font-family: var(--mono); font-size: 9.5px; text-transform: uppercase;
+  letter-spacing: .1em; color: var(--mudo);
+}
+.de-v { font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+
+/* Dos columnas: capacidad (M3) | recomendaciones (M4). Apila en pantalla angosta. */
+.detalle-cols {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+  background: var(--linea);
+}
+@media (max-width: 780px) { .detalle-cols { grid-template-columns: 1fr; } }
+.bloque { background: var(--superf); padding: 16px 18px; }
+.bloque-tit {
+  margin: 0 0 4px; font-family: var(--mono); font-size: 11px; font-weight: 600;
+  letter-spacing: .08em; text-transform: uppercase;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.bloque-tit span {
+  font-weight: 400; color: var(--mudo); font-size: 10px; letter-spacing: .05em;
+  text-transform: none;
+}
+.bloque-resumen { margin: 10px 0 14px; font-size: 12.5px; color: var(--tinta-2); line-height: 1.5; }
+.bloque-aviso {
+  margin: 14px 0 0; padding: 9px 11px; font-size: 11.5px; color: var(--tinta-2);
+  line-height: 1.5; border-left: 2px solid var(--alerta); border-radius: var(--radio);
+  background: color-mix(in srgb, var(--alerta-m) 10%, transparent);
+}
+
+/* --- Componentes de capacidad (M3) --- */
+.cap-lista { display: flex; flex-direction: column; gap: 13px; }
+.cap-comp.sin-dato { opacity: .62; }
+.cap-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.cap-et { font-size: 12.5px; font-weight: 600; }
+.cap-et em { font-style: normal; font-weight: 400; color: var(--mudo); font-size: 11px; }
+.cap-val {
+  font-family: var(--mono); font-size: 12.5px; font-weight: 600;
+  font-variant-numeric: tabular-nums; color: var(--acento-t); white-space: nowrap;
+}
+/* La barra codifica el PERCENTIL, en teal (--serie). NO usa verde/rojo: esos
+   están reservados al semáforo de brote. Una capacidad baja se lee por la barra
+   corta y la nota, no por un color de alarma. */
+.cap-track {
+  height: 6px; margin: 5px 0 4px; border-radius: 3px;
+  background: var(--rejilla); overflow: hidden;
+}
+.cap-fill { display: block; height: 100%; background: var(--serie); border-radius: 3px; }
+.cap-nota { font-size: 11px; color: var(--mudo); line-height: 1.4; }
+
+/* --- Amenazas y recomendaciones (M4) --- */
+.amenazas { display: flex; flex-direction: column; gap: 14px; }
+.amenaza { border: 1px solid var(--linea); border-radius: var(--radio); overflow: hidden; }
+.amenaza-cab {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 12px; border-bottom: 1px solid var(--linea);
+  background: color-mix(in srgb, var(--acento) 3%, transparent);
+}
+.amenaza-ev { font-weight: 650; font-size: 13px; flex: 1; }
+.amenaza-riesgo {
+  font-family: var(--mono); font-weight: 600; font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.amenaza-ctx { margin: 0; padding: 9px 12px; font-size: 12px; color: var(--tinta-2); line-height: 1.5; }
+
+.recs { list-style: none; margin: 0; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 9px; }
+/* La urgencia se marca con el GROSOR del borde izquierdo + una etiqueta de texto,
+   no con color de estado. */
+.rec {
+  padding: 9px 11px; border-radius: var(--radio);
+  background: var(--papel); border-left: 2px solid var(--linea);
+}
+.rec.urg-alta  { border-left-width: 4px; border-left-color: var(--acento); }
+.rec.urg-media { border-left-width: 3px; border-left-color: var(--mudo); }
+.rec-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 3px; }
+.rec-cat {
+  font-family: var(--mono); font-size: 9.5px; text-transform: uppercase;
+  letter-spacing: .09em; color: var(--acento-t); font-weight: 600;
+}
+.rec-urg {
+  font-family: var(--mono); font-size: 9px; text-transform: uppercase;
+  letter-spacing: .09em; color: var(--mudo);
+}
+.rec-tit { font-size: 13px; font-weight: 650; margin-bottom: 3px; }
+.rec-det { margin: 0; font-size: 12px; color: var(--tinta-2); line-height: 1.55; }
+.rec-cifra {
+  margin-top: 6px; font-family: var(--mono); font-size: 11px;
+  font-variant-numeric: tabular-nums; color: var(--tinta);
+  display: inline-block; padding: 2px 7px; border-radius: var(--radio);
+  background: color-mix(in srgb, var(--serie) 12%, transparent);
+}

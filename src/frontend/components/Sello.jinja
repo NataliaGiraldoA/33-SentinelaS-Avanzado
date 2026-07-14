@@ -1,0 +1,6 @@
+{#def nivel #}
+{# El semáforo NUNCA va solo de color: siempre color + FORMA + etiqueta. Es la
+   misma regla que en app.js (SEM). Quien no distingue los colores, o lo imprime
+   en gris, lee el nivel igual. #}
+{%- set formas = {"ROJO": "▲", "AMARILLO": "●", "VERDE": "▪", "SIN DATOS": "·"} -%}
+<span class="sem {{ nivel }}"><i>{{ formas.get(nivel, "·") }}</i><b>{{ nivel }}</b></span>

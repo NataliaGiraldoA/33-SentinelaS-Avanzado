@@ -1,0 +1,22 @@
+{#def title, description="", body_class="", head_extra="", body_end="" #}
+{# Envoltura común de las dos páginas. tokens.css es la ÚNICA fuente del sistema
+   visual y se carga aquí para landing y tablero por igual: así no vuelven a
+   divergir. `head_extra` y `body_end` son HTML de confianza (lo escribimos
+   nosotros, no entra input del usuario), por eso van con `| safe`. #}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  {% if description %}<meta name="description" content="{{ description }}">{% endif %}
+  <link rel="icon" type="image/png" href="/static/logo.png">
+  <link rel="apple-touch-icon" href="/static/logo.png">
+  <link rel="stylesheet" href="/static/tokens.css">
+  {{ head_extra | safe }}
+</head>
+<body class="{{ body_class }}">
+  {{ content }}
+  {{ body_end | safe }}
+</body>
+</html>

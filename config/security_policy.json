@@ -1,0 +1,22 @@
+{
+  "_nota": "Política de gobernanza de datos y manejo de secretos. Documenta reglas ya vigentes en el código (ver referencias); no es un motor de políticas que el código lea en runtime.",
+  "datos_personales": {
+    "identificadores_personales_en_datasets": false,
+    "nivel_agregacion": "municipio x evento x semana epidemiológica",
+    "nota": "Todos los datasets de origen (ver docs/fuentes_datos.md) son agregados; ninguno trae identificadores individuales."
+  },
+  "secretos": {
+    "almacenamiento": ".env (raíz), excluido de git via .gitignore y de la imagen via .dockerignore",
+    "inyeccion_en_docker": "env_file en docker-compose.yml — nunca copiados dentro de la imagen",
+    "llaves_gestionadas": ["GEMINI_API_KEY", "ANTHROPIC_API_KEY", "SOCRATA_APP_TOKEN"],
+    "regla": "ninguna llave real se commitea; .env.ejemplo documenta las variables sin valores"
+  },
+  "acceso_a_datos_en_el_agente_conversacional": {
+    "arquitectura": "tool-use, no RAG con datos en el prompt",
+    "referencia": "docs/public_impact_assessment.md",
+    "regla": "el LLM solo accede a los CSV a través de funciones auditables (models/llm_rag/herramientas.py); si el dato no existe, la herramienta responde 'no hay datos' en vez de que el modelo lo infiera"
+  },
+  "retencion": {
+    "datos_procesados": "data/processed/ se regenera desde el origen público; no hay retención de una copia que pueda quedar desactualizada sin que el pipeline lo sobreescriba"
+  }
+}

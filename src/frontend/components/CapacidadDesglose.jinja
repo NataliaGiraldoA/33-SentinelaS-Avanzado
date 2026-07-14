@@ -1,0 +1,29 @@
+{#def cap #}
+{# MÓDULO 3, abierto. Antes la capacidad era una sola cifra ("0.32"); aquí se ve
+   de qué está hecha: cada componente con su valor real, su posición relativa en
+   el Valle y su peso en el índice. #}
+<div class="bloque">
+  <h3 class="bloque-tit">
+    Capacidad de respuesta
+    <span>Módulo 3 · índice relativo al Valle, no un modelo</span>
+  </h3>
+  <p class="bloque-resumen">{{ cap.resumen }}</p>
+
+  <div class="cap-lista">
+    {% for c in cap.componentes %}
+      <Barra
+        etiqueta={{ c.etiqueta }}
+        unidad={{ c.unidad }}
+        valor={{ c.valor }}
+        pct={{ c.pct }}
+        peso={{ c.peso }}
+        nota={{ c.nota }}
+        reportado={{ c.reportado }}
+      />
+    {% endfor %}
+  </div>
+
+  {% if cap.nota_incompletos %}
+    <p class="bloque-aviso">{{ cap.nota_incompletos }}</p>
+  {% endif %}
+</div>

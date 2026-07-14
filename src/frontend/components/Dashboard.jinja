@@ -1,0 +1,120 @@
+{#def #}
+<Layout
+  title="SentinelaS — alerta temprana de brotes · Valle del Cauca"
+  body_class="tablero"
+  head_extra='<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="/static/estilo.css">'
+  body_end='<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script><script src="/static/app.js"></script>'
+>
+
+<!-- La cabecera es lo ÚNICO que se ve en las tres vistas: la marca, el estado
+     global (ventana + semáforo) y las pestañas. Todo lo demás vive dentro de
+     una sola vista, para no pedirle al ojo que procese tres tareas a la vez. -->
+<header>
+  <div class="marca">
+    <img class="logo" src="/static/logo.png" alt="Logo de SentinelaS" width="40" height="40">
+    <h1>SentinelaS <span>· alerta temprana de brotes · Valle del Cauca</span></h1>
+    <p class="ventana" id="ventana">cargando…</p>
+    <a class="volver" href="/">← volver</a>
+  </div>
+
+  <div class="fichas" id="fichas"></div>
+
+  <!-- Tres tareas, tres vistas: DÓNDE (mapa) · QUÉ HACER ALLÍ (municipio) ·
+       PREGUNTAR (asistente). El clic en un municipio salta a su vista. -->
+  <nav class="pestanas" id="pestanas" role="tablist" aria-label="Vistas del tablero">
+    <button class="pest activa" role="tab" aria-selected="true"  aria-controls="v-mapa"      data-vista="mapa">
+      Mapa de riesgo
+    </button>
+    <button class="pest"        role="tab" aria-selected="false" aria-controls="v-municipio" data-vista="municipio">
+      Municipio <small id="pest-municipio">elige uno</small>
+    </button>
+    <button class="pest"        role="tab" aria-selected="false" aria-controls="v-chat"      data-vista="chat">
+      Preguntar a los datos
+    </button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ══ VISTA 1 · MAPA — dónde. Mapa y prioridades, lado a lado: la lista es
+       la lectura ordenada del mismo hecho que el mapa muestra en el espacio. -->
+  <section class="vista activa" id="v-mapa" role="tabpanel">
+    <div class="rej-mapa">
+      <section class="panel" id="p-mapa">
+        <h2>
+          Mapa de riesgo
+          <small>tamaño = población · color+forma = nivel · clic para profundizar</small>
+        </h2>
+        <div id="mapa"></div>
+      </section>
+
+      <section class="panel" id="p-prioridades">
+        <h2 id="titulo-alertas">
+          Territorios prioritarios
+          <small>brecha = riesgo × (1 − capacidad)</small>
+        </h2>
+        <div class="caja-alertas">
+          <div id="alertas"><p class="vacio">cargando…</p></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ══ VISTA 2 · MUNICIPIO — qué hacer allí. Todo el ancho para el desglose
+       de capacidad (M3), las recomendaciones (M4) y la serie. -->
+  <section class="vista" id="v-municipio" role="tabpanel">
+    <div class="rej-municipio">
+      <section class="panel" id="p-detalle">
+        <h2 id="titulo-municipio">
+          Municipio seleccionado
+          <small>elige uno en el mapa o en la lista</small>
+        </h2>
+        <!-- El detalle lo renderiza el servidor (JinjaX) y se inyecta aquí -->
+        <div id="detalle">
+          <p class="vacio">
+            Elige un municipio en el mapa (o en la lista de prioridades) para ver el
+            desglose de su capacidad de respuesta y las recomendaciones de intervención.
+          </p>
+        </div>
+      </section>
+
+      <!-- La tendencia vive en un canvas FIJO (fuera del innerHTML del detalle),
+           para que Chart.js no lo pierda al recargar el detalle. -->
+      <section class="panel" id="p-serie">
+        <h2 id="titulo-grafica">
+          Tendencia <small>elige un municipio para ver su serie</small>
+        </h2>
+        <div id="grafica-caja"><canvas id="grafica"></canvas></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ══ VISTA 3 · ASISTENTE — preguntar. A ancho de lectura, sin nada que
+       compita: una conversación no se lee de reojo en una columna estrecha. -->
+  <section class="vista" id="v-chat" role="tabpanel">
+    <div class="rej-chat">
+      <section class="panel" id="p-chat">
+        <h2 id="titulo-chat">Preguntar a los datos <small>el modelo consulta, no inventa</small></h2>
+        <div id="chat">
+          <div class="vacio chat-intro">
+            <p>Pregunta en lenguaje natural. Cada cifra viene con la traza de qué se consultó.</p>
+            <div class="sugerencias" id="sugerencias">
+              <button type="button">¿Dónde hay más riesgo de dengue?</button>
+              <button type="button">¿Qué municipios están peor dotados?</button>
+              <button type="button">¿Sigue circulando el zika en Cali?</button>
+              <button type="button">¿Dónde intervengo primero y por qué?</button>
+            </div>
+          </div>
+        </div>
+        <p class="aviso" id="aviso-chat" hidden></p>
+        <form id="form-chat">
+          <input type="text" id="pregunta" placeholder="Escribe tu pregunta…" autocomplete="off">
+          <button type="submit" id="enviar">Preguntar</button>
+        </form>
+      </section>
+    </div>
+  </section>
+
+</main>
+
+</Layout>

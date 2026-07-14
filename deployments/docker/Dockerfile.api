@@ -1,0 +1,48 @@
+# SentinelaS — imagen del tablero (src/ Flask + src/frontend estático)
+#
+#   docker compose up --build       -> http://localhost:5000
+#
+# La primera vez corre el pipeline (M1-M4, ~5 min descargando de datos.gov.co)
+# y deja los CSV en ./data/processed (bind mount): los arranques siguientes son
+# inmediatos.
+FROM python:3.12-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+WORKDIR /app
+
+# Prophet queda FUERA a propósito: solo sirve para `--comparar` (baselines.py lo
+# importa en un try/except), y compila cmdstan — cientos de MB y muchos minutos
+# de build para algo que el tablero no usa.
+#
+# `anthropic` se añade aparte (en requirements.txt está comentado) para que la
+# imagen funcione con Gemini O con Claude según la llave del .env, sin rebuild.
+COPY requirements.txt ./requirements.txt
+RUN grep -viE '^\s*prophet' requirements.txt > /tmp/requirements.txt \
+    && pip install --no-cache-dir -r /tmp/requirements.txt anthropic gunicorn
+
+# El código está repartido: src/ (pipeline + API + frontend), models/ (los tres
+# modelos), config/ (los YAML que config/__init__.py lee en runtime). Los tres
+# hacen falta dentro de la imagen; antes bastaba con src/ porque todo vivía ahí.
+COPY src ./src
+COPY models ./models
+COPY config ./config
+
+EXPOSE 5000
+
+# gunicorn importa `app` directamente: el app.run(127.0.0.1) de api.main() no
+# corre aquí — dentro del contenedor hay que escuchar en 0.0.0.0.
+# --timeout 300 porque /api/chat llama al LLM con reintentos ante 503/429.
+CMD ["sh", "-c", "\
+    if [ -f data/processed/panel_semanal.csv ] \
+       && [ -f data/processed/riesgo_por_territorio.csv ] \
+       && [ -f data/processed/capacidad_por_municipio.csv ] \
+       && [ -f data/processed/prioridades.csv ]; then \
+        echo '>> Datos ya generados: arrancando el tablero.'; \
+    else \
+        echo '>> Faltan datos: corriendo el pipeline M1-M4 (~5 min, descarga de datos.gov.co)...'; \
+        python -m src.run_pipeline --todo || exit 1; \
+    fi \
+    && exec gunicorn --workers 2 --threads 4 --timeout 300 \
+        --bind 0.0.0.0:5000 src.api:app"]

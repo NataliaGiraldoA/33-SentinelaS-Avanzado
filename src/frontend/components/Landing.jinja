@@ -1,0 +1,148 @@
+{#def #}
+<Layout
+  title="SentinelaS — la lluvia llega antes que el brote"
+  description="Alerta temprana de brotes epidémicos por municipio, con datos abiertos de Colombia. Modelo validado: AUC 0.954."
+  body_class="landing"
+  head_extra='<link rel="stylesheet" href="/static/landing.css">'
+  body_end='<script src="/static/landing.js"></script>'
+>
+
+<!-- ══ HÉROE — la tesis, el instrumento y la ACCIÓN. ═══════════════════════ -->
+<section class="heroe">
+  <div class="env">
+    <div class="marca-landing">
+      <img class="logo" src="/static/logo.png" alt="Logo de SentinelaS" width="38" height="38">
+      <span>SentinelaS</span>
+    </div>
+    <div class="heroe-rej">
+      <div>
+        <p class="cejilla">Alerta temprana de brotes · Valle del Cauca · Datos abiertos</p>
+        <h1>El brote se ve<br>venir. <span class="agua">Si sabes<br>dónde mirar.</span></h1>
+
+        <!-- El CTA vive AQUÍ, en el héroe: la herramienta se ofrece de entrada,
+             sin obligar a leer toda la página para encontrar la puerta. -->
+        <div class="acciones acciones-heroe">
+          <a class="btn p grande" href="/tablero">Abrir el tablero →</a>
+          <p class="cta-nota">Mapa de riesgo · 42 municipios · en vivo</p>
+        </div>
+      </div>
+      <p class="tesis">
+        Los casos oficiales llegan con años de retraso.<br>
+        <em>La lluvia llega hoy.</em>
+      </p>
+    </div>
+
+    <figure class="grafica-caja">
+      <figcaption class="grafica-tit">
+        <span>Dengue · Santiago de Cali · epidemia de 2016</span>
+        <span class="dato">pico 834 casos · canal endémico 148</span>
+      </figcaption>
+      <canvas id="canal" aria-label="Casos semanales de dengue en Cali entre 2015 y 2017.
+        La curva rompe el canal endémico durante la epidemia de 2016, con un pico de 834 casos
+        frente a un umbral de 148."></canvas>
+      <div class="leyenda-g">
+        <span><i class="sw c"></i> casos por semana</span>
+        <span><i class="sw u"></i> canal endémico</span>
+        <span><i class="sw z"></i> zona epidémica</span>
+      </div>
+    </figure>
+
+    <div class="cifras">
+      <div class="cifra"><div class="n">0.954</div><div class="e">AUC validado</div></div>
+      <div class="cifra"><div class="n">71 %</div><div class="e">de los brotes, alertados</div></div>
+      <div class="cifra"><div class="n">4</div><div class="e">semanas de anticipación</div></div>
+      <div class="cifra"><div class="n">378 M</div><div class="e">registros procesados</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ LA IDEA — una sola: la lluvia precede al dengue, y se mide. ════════ -->
+<section>
+  <div class="env">
+    <p class="cejilla">La idea</p>
+    <h2>La lluvia precede al dengue.</h2>
+    <div class="prosa">
+      <p>
+        Llueve, se forman los criaderos, el <em>Aedes</em> completa su ciclo, el virus se
+        amplifica. Meses después, los casos. Una correlación que <em>crece</em> con el rezago
+        no es coincidencia: <strong>es la firma de una causa.</strong>
+      </p>
+    </div>
+
+    <div class="tabla-caja">
+      <table>
+        <thead><tr><th>Rezago de la lluvia</th><th class="num">Correlación</th><th style="width:46%"></th></tr></thead>
+        <tbody>
+          <tr><td>Mismo mes</td><td class="num">0.184</td><td><span class="barra" style="width:18%"></span></td></tr>
+          <tr><td>2 meses antes</td><td class="num">0.337</td><td><span class="barra" style="width:34%"></span></td></tr>
+          <tr><td>4 meses antes</td><td class="num">0.439</td><td><span class="barra" style="width:44%"></span></td></tr>
+          <tr class="gana"><td>5–6 meses antes</td><td class="num">0.473</td><td><span class="barra" style="width:47%"></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="prosa" style="margin-top:1.4rem">
+      <p>
+        El IDEAM publica la lluvia <strong>actualizada hasta ayer</strong>, mientras la serie
+        oficial de casos se detiene en 2022. Así el sistema usa el clima de esta semana para
+        anticipar el brote del próximo semestre — sin esperar el dato oficial.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ LOS LÍMITES — lo que el sistema NO puede hacer, dicho de frente. ════ -->
+<section>
+  <div class="env">
+    <p class="cejilla">Los límites</p>
+    <h2>Lo que este sistema no puede hacer.</h2>
+    <div class="prosa">
+      <p>Un sistema de alerta que oculta sus límites no es una herramienta: es un riesgo.</p>
+    </div>
+
+    <div class="limites">
+      <ul>
+        <li>
+          <strong>Los casos oficiales terminan en 2022.</strong> El pronóstico va a las cuatro
+          semanas siguientes al último dato, no a las siguientes a hoy.
+        </li>
+        <li>
+          <strong>El índice de capacidad no es un modelo validado.</strong> Nadie publica qué tan
+          bien respondió cada municipio a un brote pasado: no hay verdad de campo contra la cual
+          medirlo.
+        </li>
+        <li>
+          <strong>La distancia al hospital es en línea recta.</strong> Hacia el Pacífico
+          subestima: a Buenaventura no se llega en línea recta.
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CIERRE — la puerta, otra vez, y las fuentes. ═══════════════════════ -->
+<section class="cierre">
+  <div class="env cierre-rej">
+    <div>
+      <h2>Mapa de riesgo, brecha crítica<br>y un chat que no puede inventar.</h2>
+      <p class="cierre-nota">
+        El asistente no tiene los datos: tiene herramientas para consultarlos.
+        <strong>Auditable, cifra por cifra.</strong>
+      </p>
+    </div>
+    <div class="acciones">
+      <a class="btn p grande" href="/tablero">Abrir el tablero →</a>
+      <a class="btn s" href="https://www.datos.gov.co">Ver las fuentes</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="env">
+    SentinelaS · SIVIGILA · DIVIPOLA · REPS · PAI · IRCA · IDEAM — vía
+    <a href="https://www.datos.gov.co">datos.gov.co</a> ·
+    Validado sobre 2007–2022 · Valle del Cauca
+  </div>
+</footer>
+
+</Layout>

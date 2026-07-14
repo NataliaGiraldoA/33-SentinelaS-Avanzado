@@ -1,0 +1,20 @@
+services:
+  sentinelas:
+    build:
+      context: .
+      dockerfile: deployments/docker/Dockerfile.api
+    container_name: sentinelas
+    ports:
+      - "5000:5000"
+    # Las llaves (GEMINI_API_KEY / ANTHROPIC_API_KEY, etc.) entran como variables
+    # de entorno desde el .env de la raíz — NUNCA se copian dentro de la imagen.
+    env_file:
+      - .env
+    # Los CSV generados viven en tu disco: sobreviven a rebuilds y reinicios, y
+    # si ya corriste el pipeline fuera de Docker, se reutilizan tal cual. El
+    # tablero (M6) solo lee estos CSV, nunca el modelo, así que no hace falta
+    # montar models/ — y no se debe: ahí ahora vive CÓDIGO junto al artefacto, y
+    # un bind mount taparía el código de la imagen con el del host.
+    volumes:
+      - ./data/processed:/app/data/processed
+    restart: unless-stopped

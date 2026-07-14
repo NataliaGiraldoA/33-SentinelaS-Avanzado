@@ -1,0 +1,48 @@
+# Hiperparámetros y umbrales del Módulo 2 (riesgo) y del Módulo 3 (capacidad).
+#
+# ESTE ARCHIVO SÍ SE LEE EN TIEMPO DE EJECUCIÓN — lo carga config/__init__.py.
+# Es el original: cambiar un número de aquí cambia el modelo. Después de tocarlo,
+# revalida:  python -m src.train --panel-local
+
+modulo2_predictivo:
+  horizonte_semanas: 4             # la ventana que se pronostica
+  min_semanas_historia: 104        # 2 años: mínimo para aprender estacionalidad
+  min_casos_total: 30              # series con menos casos son ruido, no señal
+
+  # Circulación reciente: solo lo usan los baselines (prediccion contra Prophet).
+  # El modelo autorregresivo no necesita este filtro — ver models/predictive/README.md.
+  min_casos_recientes: 5
+  ventana_reciente_semanas: 52
+  muestras_incertidumbre: 1000     # trayectorias del posterior de Prophet para P(brote)
+  intervalo_prophet: 0.90          # ancho del intervalo que reporta Prophet
+
+  percentil_endemico: 0.75         # p75 = estándar OPS para el canal endémico
+  min_anos_canal: 3                # años de referencia mínimos para calcularlo
+  umbral_minimo_casos: 2           # piso absoluto del umbral (evita "1 caso = brote")
+
+  # Semáforo sobre la probabilidad de brote. Los cortes están anclados a la tasa
+  # base observada (~12% de las ventanas de 4 semanas terminan en brote): un
+  # semáforo con cortes arbitrarios pintaría de rojo lo normal.
+  #   VERDE    < 0.15      en o por debajo de lo habitual
+  #   AMARILLO 0.15-0.30   elevado
+  #   ROJO     >= 0.30     2x la tasa base o más -> priorizar
+  # Verificado contra la validación (precisión 66%, cobertura 71% en ROJO). Si
+  # cambias de departamento o de eventos, revisa la tasa base y reajústalos: no
+  # son cortes universales.
+  semaforo:
+    verde: 0.15
+    amarillo: 0.30                 # >= 0.30 => ROJO
+
+modulo3_capacidad:
+  # Los pesos del índice son un JUICIO, no un resultado validado: nadie publica
+  # "qué tan bien respondió Zarzal al brote de 2019", así que no hay verdad de
+  # campo contra la cual medirlos. Por eso están aquí, explícitos y discutibles,
+  # en vez de escondidos en el código. Deben sumar 1.
+  pesos:
+    camas_10k: 0.25                # capacidad de hospitalizar
+    consultorios_10k: 0.15         # capacidad de atender ambulatorio
+    ambulancias_10k: 0.10          # capacidad de trasladar
+    cobertura_pai: 0.20            # protección inmunológica de la población
+    asegurados: 0.15               # acceso efectivo (inverso de "sin asegurar")
+    accesibilidad: 0.15            # cercanía a un hospital de referencia
+  camas_hospital_referencia: 50    # mínimo para contar como hospital de remisión

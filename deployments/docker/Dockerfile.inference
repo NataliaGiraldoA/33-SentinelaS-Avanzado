@@ -1,0 +1,28 @@
+# SentinelaS — imagen de inferencia/entrenamiento (sin Flask/gunicorn).
+#
+# Pensada para tareas puntuales que NO sirven el tablero: reentrenar (train.py),
+# regenerar el pipeline completo (run_pipeline --todo) o correr las 17
+# comprobaciones (verificar.py) desde CI/CD o un cron — ver
+# .github/workflows/data-update-cron.yml.
+#
+# El motor (HistGradientBoostingClassifier, scikit-learn) es CPU-only: no hace
+# falta una imagen con CUDA. Si en el futuro se sirve un modelo que sí la
+# necesite, es esta imagen la que se le añade base con GPU.
+FROM python:3.12-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+WORKDIR /app
+
+COPY requirements.txt ./requirements.txt
+RUN grep -viE '^\s*prophet' requirements.txt > /tmp/requirements.txt \
+    && pip install --no-cache-dir -r /tmp/requirements.txt
+
+# src/ orquesta, pero el pipeline entrena models/ y lee config/: las tres van.
+COPY src ./src
+COPY models ./models
+COPY config ./config
+
+ENTRYPOINT ["python", "-m", "src.run_pipeline"]
+CMD ["--todo"]

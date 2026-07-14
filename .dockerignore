@@ -1,0 +1,26 @@
+# Secretos: el .env JAMÁS entra a la imagen (compose lo inyecta como entorno).
+.env
+
+# Datos generados: van por bind mount, no dentro de la imagen.
+data/processed
+data/raw
+data/external
+data/realtime
+
+# El modelo entrenado es un artefacto local del dev: no se hornea en la imagen.
+# El contenedor lo reentrena en su primer arranque (run_pipeline --todo), así la
+# imagen no depende de qué modelo tuviera alguien en su disco.
+models/**/*.joblib
+models/predictive/modelo_ar.json
+
+# Ruido
+.git
+.gitignore
+.venv
+**/__pycache__
+**/*.pyc
+
+# Los propios archivos de Docker no hacen falta dentro de la imagen
+Dockerfile
+docker-compose.yml
+.dockerignore
